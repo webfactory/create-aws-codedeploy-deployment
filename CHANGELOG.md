@@ -1,5 +1,9 @@
 # create-aws-codedeploy-deployment Action Changelog
 
+## Unreleased
+
+- Added the `max-wait-time` input to configure how long to wait for a deployment to finish
+
 ## Version v1.0.0
 
 - Switch to Node.js v24 runtime

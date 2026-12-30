@@ -30021,7 +30021,7 @@ exports.deleteDeploymentGroup = async function (applicationName, branchName, pul
     }
 }
 
-exports.createDeployment = async function(applicationName, fullRepositoryName, branchName, pullRequestNumber, configLookupName, commitId, runNumber, skipSequenceCheck, core) {
+exports.createDeployment = async function(applicationName, fullRepositoryName, branchName, pullRequestNumber, configLookupName, commitId, runNumber, skipSequenceCheck, maxWaitTime, core) {
     const branchConfig = fetchBranchConfig(configLookupName, core);
     const safeBranchName = branchName.replace(/[^a-z0-9-/]+/gi, '-').replace(/\/+/, '--');
     const deploymentGroupName = (branchConfig.deploymentGroupName ?? safeBranchName).replace('$BRANCH', safeBranchName).replace('$PR_NUMBER', pullRequestNumber);
@@ -30141,7 +30141,7 @@ exports.createDeployment = async function(applicationName, fullRepositoryName, b
                 try {
                     await waitUntilDeploymentSuccessful({
                         client: codeDeploy,
-                        maxWaitTime: 600,
+                        maxWaitTime: maxWaitTime,
                     }, {deploymentId: otherDeployment});
                     console.log(`🙂 The pending deployment ${otherDeployment} sucessfully finished.`);
                 } catch (e) {
@@ -30160,7 +30160,7 @@ exports.createDeployment = async function(applicationName, fullRepositoryName, b
     try {
         await waitUntilDeploymentSuccessful({
             client: codeDeploy,
-            maxWaitTime: 600,
+            maxWaitTime: maxWaitTime,
         }, {deploymentId: deploymentId});
         console.log('🥳 Deployment successful');
     } catch (e) {
@@ -30709,13 +30709,19 @@ var __webpack_exports__ = {};
     const configLookupName = core.getInput('config-name') || branchName;
 
     const skipSequenceCheck = core.getBooleanInput('skip-sequence-check');
+    const maxWaitTime = Number(core.getInput('max-wait-time'));
+
+    if (!(maxWaitTime > 15)) { // the AWS SDK waits at least 15 seconds between two status checks
+        core.setFailed('🙄 max-wait-time must be a number of seconds greater than 15.');
+        return;
+    }
 
     console.log(`🎋 On branch '${branchName}', head commit ${commitId}`);
 
     const runNumber = process.env['github_run_number'] || process.env['GITHUB_RUN_NUMBER'];
 
     try {
-        await action.createDeployment(applicationName, fullRepositoryName, branchName, pullRequestNumber, configLookupName, commitId, runNumber, skipSequenceCheck, core);
+        await action.createDeployment(applicationName, fullRepositoryName, branchName, pullRequestNumber, configLookupName, commitId, runNumber, skipSequenceCheck, maxWaitTime, core);
     } catch (e) {
         console.log(`👉🏻 ${e.message}`);
         process.exit(1);
