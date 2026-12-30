@@ -9,6 +9,9 @@ inputs:
     config-name:
         description: 'Override name to look up branch_config; default is to use the current branch name.'
         default: ''
+    max-wait-time:
+        description: 'Maximum time in seconds to wait for a deployment to finish'
+        default: 600
 outputs:
     deploymentId:
         description: AWS CodeDeployment Deployment-ID of the deployment created

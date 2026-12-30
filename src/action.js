@@ -66,7 +66,7 @@ exports.deleteDeploymentGroup = async function (applicationName, branchName, pul
     }
 }
 
-exports.createDeployment = async function(applicationName, fullRepositoryName, branchName, pullRequestNumber, configLookupName, commitId, runNumber, skipSequenceCheck, core) {
+exports.createDeployment = async function(applicationName, fullRepositoryName, branchName, pullRequestNumber, configLookupName, commitId, runNumber, skipSequenceCheck, maxWaitTime, core) {
     const branchConfig = fetchBranchConfig(configLookupName, core);
     const safeBranchName = branchName.replace(/[^a-z0-9-/]+/gi, '-').replace(/\/+/, '--');
     const deploymentGroupName = (branchConfig.deploymentGroupName ?? safeBranchName).replace('$BRANCH', safeBranchName).replace('$PR_NUMBER', pullRequestNumber);
@@ -186,7 +186,7 @@ exports.createDeployment = async function(applicationName, fullRepositoryName, b
                 try {
                     await waitUntilDeploymentSuccessful({
                         client: codeDeploy,
-                        maxWaitTime: 600,
+                        maxWaitTime: maxWaitTime,
                     }, {deploymentId: otherDeployment});
                     console.log(`🙂 The pending deployment ${otherDeployment} sucessfully finished.`);
                 } catch (e) {
@@ -205,7 +205,7 @@ exports.createDeployment = async function(applicationName, fullRepositoryName, b
     try {
         await waitUntilDeploymentSuccessful({
             client: codeDeploy,
-            maxWaitTime: 600,
+            maxWaitTime: maxWaitTime,
         }, {deploymentId: deploymentId});
         console.log('🥳 Deployment successful');
     } catch (e) {
